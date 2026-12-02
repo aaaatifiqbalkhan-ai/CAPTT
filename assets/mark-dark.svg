@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none">
+  <rect x="1.25" y="1.25" width="69.5" height="69.5" rx="2" stroke="#17202b" stroke-width="1.25"/>
+  <rect x="5.5" y="5.5" width="61" height="61" rx="1" stroke="#8d6840" stroke-width="0.6"/>
+  <path d="M16 46c7.2-16 13.2-16 20 0" stroke="#1a3c36" stroke-width="1.35" stroke-linecap="round"/>
+  <path d="M36 46c7.2-16 13.2-16 20 0" stroke="#8d6840" stroke-width="1.35" stroke-linecap="round"/>
+  <text x="36" y="30" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', Palatino, serif" font-size="15" letter-spacing="2.4" fill="#17202b">CAP</text>
+</svg>
