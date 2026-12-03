@@ -79,7 +79,7 @@ function mountPresence() {
       var src = img.getAttribute("src") || "";
       var clean = src.split("?")[0];
       if (!/logo(-dark)?\.png$/.test(clean)) return;
-      var next = dark ? clean.replace(/logo(-dark)?\.png$/, "logo-dark.png") + "?v=7" : clean.replace(/logo(-dark)?\.png$/, "logo.png");
+      var next = (dark ? clean.replace(/logo(-dark)?\.png$/, "logo-dark.png") : clean.replace(/logo(-dark)?\.png$/, "logo.png")) + "?v=8";
       if (src !== next) img.setAttribute("src", next);
     });
   }
@@ -216,7 +216,8 @@ function mountPresence() {
       ["Dr Samreen Bari Aamir", "People", "Chairperson Director of Research DHA Suffa", "founder-samreen.html"],
       ["Dr Sidra Ahmed", "People", "President CGAPA CGAN Bahria University Karachi", "founder-sidra.html"],
       ["Dr Fatima Agha Shah", "People", "Vice President Strategic Affairs Greenwich University", "founder-fatima.html"],
-      ["Dr Sundus Basharat Ahmad", "People", "Academic Affairs editor-in-chief Bahria University Islamabad", "founder-sundus.html"],
+      ["Dr Sundus Basharat Ahmad", "People", "Academic Affairs editor-in-chief Bahria University Islamabad Hindutva article", "founder-sundus.html"],
+      ["Hindutva and Indian democracy", "Publication", "Sundus Basharat Ahmad Muhammad Mustafa Raza Journal of Academic Research for Humanities 2026", "index.html#hindutva"],
       ["Nida Imran", "People", "Director Events", "people.html#nida-imran"],
       ["Mahwish Ahmed", "People", "Director of Communications", "people.html#mahwish-ahmed"],
       ["Wajahat Ali", "People", "Community Engagement Lahore Islamabad Sukhan", "people.html#wajahat-ali"],
@@ -734,6 +735,72 @@ function mountPresence() {
         });
         panels.forEach(function (panel) {
           var show = panel.getAttribute("data-panel") === id;
+          panel.classList.remove("is-fresh");
+          if (show) panel.removeAttribute("hidden");
+          else panel.setAttribute("hidden", "");
+          if (show) {
+            void panel.offsetWidth;
+            panel.classList.add("is-fresh");
+          }
+        });
+        var step = board.querySelector("[data-question-step]");
+        if (step) {
+          var index = Array.prototype.indexOf.call(picks, pick);
+          step.textContent = (index + 1) + " of " + picks.length;
+        }
+      });
+    });
+    var nextQuestion = board.querySelector("[data-question-next]");
+    if (nextQuestion) {
+      nextQuestion.addEventListener("click", function () {
+        var list = Array.prototype.slice.call(picks);
+        var current = board.querySelector(".question-pick.is-on");
+        var index = list.indexOf(current);
+        list[(index + 1) % list.length].click();
+      });
+    }
+  }
+
+  var work = document.querySelector("[data-work]");
+  if (work) {
+    var workPicks = work.querySelectorAll(".work-pick");
+    var workPanels = work.querySelectorAll("[data-work-panel]");
+    workPicks.forEach(function (pick) {
+      pick.addEventListener("click", function () {
+        var id = pick.getAttribute("data-work-id");
+        workPicks.forEach(function (item) {
+          var on = item === pick;
+          item.classList.toggle("is-on", on);
+          item.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        workPanels.forEach(function (panel) {
+          var show = panel.getAttribute("data-work-panel") === id;
+          panel.classList.remove("is-fresh");
+          if (show) panel.removeAttribute("hidden");
+          else panel.setAttribute("hidden", "");
+          if (show) {
+            void panel.offsetWidth;
+            panel.classList.add("is-fresh");
+          }
+        });
+      });
+    });
+  }
+
+  var held = document.querySelector("[data-held]");
+  if (held) {
+    var heldPicks = held.querySelectorAll("[data-held-id]");
+    var heldPanels = held.querySelectorAll("[data-held-panel]");
+    heldPicks.forEach(function (pick) {
+      pick.addEventListener("click", function () {
+        var id = pick.getAttribute("data-held-id");
+        heldPicks.forEach(function (item) {
+          var on = item === pick;
+          item.classList.toggle("is-on", on);
+          item.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        heldPanels.forEach(function (panel) {
+          var show = panel.getAttribute("data-held-panel") === id;
           panel.classList.remove("is-fresh");
           if (show) panel.removeAttribute("hidden");
           else panel.setAttribute("hidden", "");
