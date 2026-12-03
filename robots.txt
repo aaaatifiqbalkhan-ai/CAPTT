@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /data/
+Disallow: /lib/
 
 Sitemap: https://capthinktankc.site.je/sitemap.xml

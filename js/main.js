@@ -243,6 +243,7 @@ function mountPresence() {
       ["Policy Discussion Brief No. 1", "Publication", "Middle East CGAPA May 2026", "research.html#brief"],
       ["Understanding the Problematics of Conflict and Cooperation Between Pakistan and India Relations", "Publication", "Wajahat Ali Sukhan book", "research.html#book"],
       ["Internships", "Page", "five cohorts two programmes CGAPA", "internships.html"],
+      ["Jobs", "Page", "apply on the website owner sign in closing time", "jobs.html"],
       ["Contact", "Page", "connect.cap3@gmail.com write to the Centre", "contact.html"],
       ["Members across the map", "Page", "Pakistan Karachi Islamabad membership", "contact.html#reach"]
     ];
