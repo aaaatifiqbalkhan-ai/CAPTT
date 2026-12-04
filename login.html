@@ -50,15 +50,15 @@
     <section class="login-card" id="create" hidden>
       <p class="eyebrow">Centre office</p>
       <h1>Create the owner login</h1>
-      <p class="login-lead">This account is created once. Choose a user ID, the email that should receive a reset, and a password of at least 10 characters.</p>
+      <p class="login-lead">This account is created once. Choose a user ID, the email that should receive a reset, and a password of at least 8 characters.</p>
       <p class="login-error" data-auth-error hidden></p>
       <form action="admin/index.php" data-auth>
         <input type="hidden" name="token" value="">
         <input type="hidden" name="action" value="create">
         <label>User ID<input name="user" required maxlength="32" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
         <label>Email for password reset<input type="email" name="email" required maxlength="160" autocomplete="email"></label>
-        <label>Password<input type="password" name="password" required minlength="10" autocomplete="new-password" data-password="1"></label>
-        <label>Password again<input type="password" name="again" required minlength="10" autocomplete="new-password" data-password="1"></label>
+        <label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password" data-password="1"></label>
+        <label>Password again<input type="password" name="again" required minlength="8" autocomplete="new-password" data-password="1"></label>
         <label class="login-show"><input type="checkbox" data-show-password> Show password</label>
         <button class="btn btn-light" type="submit">Create login</button>
       </form>

@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . "/lib/office.php";
 header("Content-Type: application/json; charset=UTF-8");
 header("X-Content-Type-Options: nosniff");
 
@@ -6,15 +7,6 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST") {
     http_response_code(405);
     echo json_encode(["ok" => false]);
     exit;
-}
-
-function cap_line($value, $max) {
-    $value = str_replace(["\0", "\r", "\n"], " ", (string) $value);
-    $value = trim($value);
-    if (strlen($value) > $max) {
-        $value = substr($value, 0, $max);
-    }
-    return $value;
 }
 
 if (trim((string) ($_POST["_honey"] ?? "")) !== "") {
@@ -51,8 +43,19 @@ $headers = implode("\r\n", [
     "Reply-To: {$email}",
 ]);
 
+$data = cap_load();
+$data["messages"][] = [
+    "id" => bin2hex(random_bytes(8)),
+    "name" => $name,
+    "email" => $email,
+    "organisation" => $organisation,
+    "subject" => $subject,
+    "message" => $message,
+    "at" => date("c"),
+];
+$stored = cap_save($data);
 $sent = @mail($to, "CAP website: " . $subject, $body, $headers);
-if (!$sent) {
+if (!$sent && !$stored) {
     http_response_code(502);
     echo json_encode(["ok" => false]);
     exit;

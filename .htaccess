@@ -3,7 +3,13 @@ Options -Indexes
 
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
-  Header set X-Frame-Options "DENY"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  SetEnvIf Request_URI "^/admin/" cap_admin
+  SetEnvIf Request_URI "^/admin/preview\.php$" cap_preview
+  SetEnvIf Request_URI "^/admin/preview\.php$" !cap_admin
+  Header set X-Frame-Options "DENY" env=!cap_preview
+  Header unset X-Frame-Options env=cap_preview
   Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://formsubmit.co https://www.formsubmit.co; form-action 'self' https://formsubmit.co https://www.formsubmit.co; base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+  Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://formsubmit.co https://www.formsubmit.co; form-action 'self' https://formsubmit.co https://www.formsubmit.co; base-uri 'self'; object-src 'none'; frame-ancestors 'none'" env=cap_admin
+  Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://formsubmit.co https://www.formsubmit.co; form-action 'self' https://formsubmit.co https://www.formsubmit.co; base-uri 'self'; object-src 'none'; frame-ancestors 'self'" env=cap_preview
 </IfModule>

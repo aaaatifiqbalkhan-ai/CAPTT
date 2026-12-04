@@ -46,9 +46,9 @@ if ($action === "create") {
         http_response_code(400);
         cap_out(false, ["error" => "Add the email address that should receive a reset link."]);
     }
-    if (strlen($password) < 10) {
+    if (strlen($password) < 8) {
         http_response_code(400);
-        cap_out(false, ["error" => "Use a password of at least 10 characters."]);
+        cap_out(false, ["error" => "Use a password of at least 8 characters."]);
     }
     if (!hash_equals($password, $again)) {
         http_response_code(400);
@@ -68,7 +68,7 @@ if ($action === "create") {
     $_SESSION["cap_owner"] = $user;
     $_SESSION["cap_fails"] = 0;
     $_SESSION["cap_lock"] = 0;
-    cap_out(true, ["next" => "admin/jobs.php"]);
+    cap_out(true, ["next" => "admin/pages.php?page=index.html"]);
 }
 
 if (!$hasOwner) {
@@ -94,4 +94,4 @@ session_regenerate_id(true);
 $_SESSION["cap_owner"] = cap_owner_key($owner);
 $_SESSION["cap_fails"] = 0;
 $_SESSION["cap_lock"] = 0;
-cap_out(true, ["next" => "admin/jobs.php"]);
+cap_out(true, ["next" => "admin/pages.php?page=index.html"]);

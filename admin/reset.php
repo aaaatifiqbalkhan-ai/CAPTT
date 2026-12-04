@@ -18,8 +18,8 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST" && $valid) {
     } else {
         $password = (string) ($_POST["password"] ?? "");
         $again = (string) ($_POST["again"] ?? "");
-        if (strlen($password) < 10) {
-            $error = "Use a password of at least 10 characters.";
+        if (strlen($password) < 8) {
+            $error = "Use a password of at least 8 characters.";
         } elseif (!hash_equals($password, $again)) {
             $error = "The two passwords do not match.";
         } else {
@@ -32,7 +32,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST" && $valid) {
                 $_SESSION["cap_owner"] = cap_owner_key($data["owner"]);
                 $_SESSION["cap_fails"] = 0;
                 $_SESSION["cap_lock"] = 0;
-                header("Location: jobs.php");
+                header("Location: pages.php?page=index.html");
                 exit;
             }
         }
@@ -56,8 +56,8 @@ if ($error !== "") {
 $inner .= '<form method="post" action="reset.php?token=' . rawurlencode($given) . '">';
 $inner .= '<input type="hidden" name="token" value="' . $token . '">';
 $inner .= '<input type="hidden" name="reset" value="' . cap_h($given) . '">';
-$inner .= '<label>New password<input type="password" name="password" required minlength="10" autocomplete="new-password" data-password="1"></label>';
-$inner .= '<label>New password again<input type="password" name="again" required minlength="10" autocomplete="new-password" data-password="1"></label>';
+$inner .= '<label>New password<input type="password" name="password" required minlength="8" autocomplete="new-password" data-password="1"></label>';
+$inner .= '<label>New password again<input type="password" name="again" required minlength="8" autocomplete="new-password" data-password="1"></label>';
 $inner .= '<label class="login-show"><input type="checkbox" data-show-password> Show password</label>';
 $inner .= '<button class="btn btn-light" type="submit">Save password</button>';
 $inner .= '</form>';

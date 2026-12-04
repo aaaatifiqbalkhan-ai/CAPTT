@@ -11,14 +11,26 @@
   function card(job) {
     var closed = job.state !== "open";
     var place = job.place ? " · " + esc(job.place) : "";
+    var questions = Array.isArray(job.questions) ? job.questions : [];
+    var extra = questions.map(function (question, index) {
+      return "<label>" + esc(question) + '<textarea name="answer_' + index + '" required maxlength="2000"></textarea></label>';
+    }).join("");
     var form = closed
       ? '<p class="job-closed">This job is no longer available. It stays on this page until ' + esc(job.leaves) + ", then it is removed.</p>"
-      : '<form class="job-apply" data-job="' + esc(job.id) + '">'
+      : '<button class="btn btn-light job-open" type="button">Apply now</button>'
+        + '<form class="job-apply" hidden data-job="' + esc(job.id) + '">'
         + '<p class="hp" aria-hidden="true"><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></p>'
-        + '<label>Name<input name="name" required maxlength="120" autocomplete="name"></label>'
-        + '<label>Email<input type="email" name="email" required maxlength="160" autocomplete="email"></label>'
-        + '<label>Your note<textarea name="note" required maxlength="4000"></textarea></label>'
-        + '<button class="btn btn-light" type="submit">Apply</button>'
+        + '<div class="form-row"><label>Full name<input name="name" required maxlength="120" autocomplete="name"></label>'
+        + '<label>Email<input type="email" name="email" required maxlength="160" autocomplete="email"></label></div>'
+        + '<div class="form-row"><label>Phone<input type="tel" name="phone" required maxlength="40" autocomplete="tel"></label>'
+        + '<label>Country<input name="country" required maxlength="80" autocomplete="country-name"></label></div>'
+        + '<label>City<input name="city" required maxlength="80" autocomplete="address-level2"></label>'
+        + extra
+        + '<label>Cover letter<textarea name="cover" required maxlength="4000"></textarea></label>'
+        + '<label>CV<input type="file" name="cv" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>'
+        + '<label>Cover letter file<input type="file" name="letter" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>'
+        + '<p class="job-note">PDF or Word, up to 5 MB each. No account is needed.</p>'
+        + '<button class="btn btn-light" type="submit">Send application</button>'
         + '<p class="form-status" hidden></p>'
         + "</form>";
     return '<article class="card job-card">'
@@ -47,6 +59,17 @@
     .catch(function () {
       root.innerHTML = '<p class="card">The posts could not be loaded. They appear here when the site is running with PHP.</p>';
     });
+
+  root.addEventListener("click", function (event) {
+    var button = event.target.closest ? event.target.closest(".job-open") : null;
+    if (!button) return;
+    var form = button.parentElement && button.parentElement.querySelector(".job-apply");
+    if (!form) return;
+    form.hidden = false;
+    button.hidden = true;
+    var first = form.querySelector("[name='name']");
+    if (first) first.focus();
+  });
 
   root.addEventListener("submit", function (event) {
     var form = event.target;

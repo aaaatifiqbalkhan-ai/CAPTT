@@ -28,6 +28,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
         $detail = cap_text($_POST["detail"] ?? "", 4000);
         $closesRaw = cap_line($_POST["closes"] ?? "", 40);
         $closes = strtotime($closesRaw);
+        $questions = cap_job_questions(["questions" => $_POST["question"] ?? []]);
         if ($title === "" || $summary === "" || $detail === "" || $closes === false || $closes <= time()) {
             $error = "Add a title, a summary, the full post, and a closing time that is still ahead.";
         } else {
@@ -37,51 +38,59 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
                 "place" => $place,
                 "summary" => $summary,
                 "detail" => $detail,
+                "questions" => $questions,
                 "closes" => date("c", $closes),
                 "created" => date("c"),
             ];
             if (!cap_save($data)) {
                 $error = "The post could not be saved. The server must be allowed to write the data folder.";
             } else {
-                header("Location: jobs.php");
+                header("Location: jobs.php?posted=1");
                 exit;
             }
         }
     }
 }
 
-cap_admin_head("Job posts");
+cap_panel_open("Posts", "posts");
 if ($error !== "") {
     echo '<p class="job-closed">' . cap_h($error) . '</p>';
 }
-echo '<p>Set the closing time in Pakistan time. After that moment the post stays on the site for one week, marked as no longer available, and then it leaves the public page. Applications stay here.</p>';
+if (($_GET["posted"] ?? "") === "1") {
+    echo '<p class="form-status">Posted. It is on the Jobs page now.</p>';
+}
+echo '<p class="panel-lead">Publishing saves the post onto the Jobs page straight away. Set the closing time in Pakistan time. After that moment the post stays on the site for one week, marked as no longer available, and then it leaves the public page. Open a post to see everyone who applied.</p>';
 
 if (!$data["jobs"]) {
     echo '<p>No posts yet.</p>';
-}
-foreach (array_reverse($data["jobs"]) as $job) {
-    $state = cap_job_state($job);
-    $count = 0;
-    foreach ($data["applications"] as $item) {
-        if (($item["job"] ?? "") === $job["id"]) {
-            $count++;
+} else {
+    echo '<div class="apply-scroll"><table class="apply-table"><thead><tr><th>Post</th><th>Closes</th><th>Status</th><th>Applications</th><th></th></tr></thead><tbody>';
+    foreach (array_reverse($data["jobs"]) as $job) {
+        $state = cap_job_state($job);
+        $count = 0;
+        foreach ($data["applications"] as $item) {
+            if (($item["job"] ?? "") === $job["id"]) {
+                $count++;
+            }
         }
+        $label = !empty($job["withdrawn"]) ? "Removed" : ($state === "open" ? "Open" : ($state === "closed" ? "No longer available" : "Hidden"));
+        echo '<tr>';
+        echo '<td><a class="home-link" href="applications.php?job=' . cap_h($job["id"]) . '">' . cap_h($job["title"]) . '</a></td>';
+        echo '<td>' . cap_h(cap_when(strtotime($job["closes"]))) . '</td>';
+        echo '<td>' . cap_h($label) . '</td>';
+        echo '<td><a class="home-link" href="applications.php?job=' . cap_h($job["id"]) . '">' . (int) $count . ' in the list</a></td>';
+        echo '<td>';
+        if (empty($job["withdrawn"])) {
+            echo '<form method="post" action="jobs.php">';
+            echo '<input type="hidden" name="token" value="' . cap_h(cap_token()) . '">';
+            echo '<input type="hidden" name="action" value="remove">';
+            echo '<input type="hidden" name="id" value="' . cap_h($job["id"]) . '">';
+            echo '<button class="btn btn-ghost" type="submit">Remove</button>';
+            echo '</form>';
+        }
+        echo '</td></tr>';
     }
-    $label = !empty($job["withdrawn"]) ? "Removed from the public page" : ($state === "open" ? "Open" : ($state === "closed" ? "No longer available, still showing" : "Hidden from the public page"));
-    echo '<article class="card">';
-    echo '<p class="eyebrow">' . cap_h($label) . '</p>';
-    echo '<h2>' . cap_h($job["title"]) . '</h2>';
-    echo '<p>Closes ' . cap_h(cap_when(strtotime($job["closes"]))) . '. ' . (int) $count . ' application' . ($count === 1 ? '' : 's') . '.</p>';
-    echo '<p><a class="home-link" href="applications.php?job=' . cap_h($job["id"]) . '">Read applications</a></p>';
-    if (empty($job["withdrawn"])) {
-        echo '<form method="post" action="jobs.php">';
-        echo '<input type="hidden" name="token" value="' . cap_h(cap_token()) . '">';
-        echo '<input type="hidden" name="action" value="remove">';
-        echo '<input type="hidden" name="id" value="' . cap_h($job["id"]) . '">';
-        echo '<button class="btn btn-ghost" type="submit">Remove this post</button>';
-        echo '</form>';
-    }
-    echo '</article>';
+    echo '</tbody></table></div>';
 }
 
 echo '<h2>New post</h2>';
@@ -93,6 +102,10 @@ echo '<label>Summary<textarea name="summary" required maxlength="400"></textarea
 echo '<label>The post<textarea name="detail" required maxlength="4000"></textarea></label>';
 echo '<label>Closes<input type="datetime-local" name="closes" required></label>';
 echo '<p class="quiet">Pakistan time. One week after this, the public page drops the post.</p>';
+echo '<p class="quiet">Special questions, if this post needs them. Leave a line blank to skip it. They appear on Apply now.</p>';
+for ($i = 1; $i <= 6; $i++) {
+    echo '<label>Question ' . $i . '<input name="question[]" maxlength="200"></label>';
+}
 echo '<button class="btn btn-light" type="submit">Publish</button>';
 echo '</form>';
-cap_admin_foot();
+cap_panel_close();
