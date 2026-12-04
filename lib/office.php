@@ -2,19 +2,13 @@
 date_default_timezone_set("Asia/Karachi");
 
 function cap_store_path() {
-    $outside = dirname(__DIR__, 2) . "/cap-private/store.php";
     $inside = dirname(__DIR__) . "/data/store.php";
-    foreach ([$outside, $inside] as $path) {
-        if (is_file($path)) {
-            return $path;
-        }
+    if (is_file($inside)) {
+        return $inside;
     }
-    foreach ([$outside, $inside] as $path) {
-        $dir = dirname($path);
-        $parent = dirname($dir);
-        if ((is_dir($dir) && is_writable($dir)) || (is_dir($parent) && is_writable($parent))) {
-            return $path;
-        }
+    $outside = dirname(__DIR__, 2) . "/cap-private/store.php";
+    if (@is_file($outside)) {
+        return $outside;
     }
     return $inside;
 }
@@ -242,11 +236,23 @@ function cap_session() {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
-    $secure = !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off";
+    $dir = dirname(__DIR__) . "/data/sessions";
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $guard = $dir . "/.htaccess";
+    if (is_dir($dir) && !is_file($guard)) {
+        @file_put_contents($guard, "<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Deny from all\n</IfModule>\n");
+    }
+    if (is_dir($dir) && is_writable($dir)) {
+        session_save_path($dir);
+    }
+    $https = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off")
+        || (isset($_SERVER["HTTP_X_FORWARDED_PROTO"]) && $_SERVER["HTTP_X_FORWARDED_PROTO"] === "https");
     session_set_cookie_params([
         "httponly" => true,
         "samesite" => "Lax",
-        "secure" => $secure,
+        "secure" => $https,
         "path" => "/",
     ]);
     session_start();

@@ -113,7 +113,7 @@
         .catch(function () {
           if (error) {
             error.hidden = false;
-            error.textContent = "This page is open, but the sign-in itself runs only after the site is uploaded. On this computer the server cannot keep a password.";
+            error.textContent = "The sign-in did not complete. Reload the page and try again.";
           }
         })
         .then(function () {

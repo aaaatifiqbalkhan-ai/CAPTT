@@ -42,7 +42,7 @@ function cap_login_shell($title, $inner) {
     echo '<main class="login-main"><section class="login-card">';
     echo $inner;
     echo '</section></main>';
-    echo '<script src="../js/login.js?v=2"></script></body></html>';
+    echo '<script src="../js/login.js?v=3"></script></body></html>';
 }
 
 function cap_panel_open($title, $active) {
